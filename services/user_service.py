@@ -1,10 +1,18 @@
+import datetime
+import os
+import uuid
 
+import jwt
 from argon2 import PasswordHasher
+from dotenv import load_dotenv
 from sqlalchemy.orm import Session
 
 import models
 from custom_exceptions.conflict_exception import ConflictException
+from custom_exceptions.unauthorized_exception import UnauthorizedException
 from services.abc_user_service import ABCUserService
+
+load_dotenv()
 
 
 class UserService(ABCUserService):
@@ -35,3 +43,37 @@ class UserService(ABCUserService):
         self._repository.commit()
 
         return user
+
+    def login(self, username: str, password: str) -> str:
+        user = self.get_user_by_username(username)
+
+        # Sama virhe molemmissa tapauksissa, ks. alla
+        if user is None:
+            raise UnauthorizedException('username or password incorrect')
+
+        # argon2.verify lukee tallennetusta merkkijonosta saltin ja parametrit,
+        # laskee niillä hashin annetusta salasanasta ja vertaa vakioaikaisesti
+        if not self.ph.verify(user.hashed_password, password):
+            raise UnauthorizedException('username or password incorrect')
+
+        token_key = os.getenv('TOKEN_KEY')
+
+        payload = {
+            'sub': str(user.id),
+            'name': user.username,
+            'role': user.role,
+            'jti': str(uuid.uuid4()),
+            'exp': datetime.datetime.now(datetime.UTC) + datetime.timedelta(days=7),
+        }
+
+        return jwt.encode(payload, token_key, algorithm='HS512')
+
+    def get_user_by_access_token(self, access_token: str) -> models.User | None:
+        token_key = os.getenv('TOKEN_KEY')
+
+        try:
+            payload = jwt.decode(access_token, token_key, algorithms=['HS512'])
+        except jwt.PyJWTError:
+            return None
+
+        return self._repository.query(models.User).filter_by(id=int(payload['sub'])).first()
