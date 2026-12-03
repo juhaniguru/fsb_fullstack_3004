@@ -70,8 +70,7 @@ class UserServiceTests(unittest.TestCase):
         mock_ph = MagicMock()
         mock_ph.verify.side_effect = VerifyMismatchError
 
-        with patch.object(self.service, 'ph', mock_ph):
-            with self.assertRaises(UnauthorizedException):
+        with patch.object(self.service, 'ph', mock_ph), self.assertRaises(UnauthorizedException):
                 self.service.login('matti', 'wrong_password')
 
     def test_login_with_unknown_user_raises_unauthorized(self):
