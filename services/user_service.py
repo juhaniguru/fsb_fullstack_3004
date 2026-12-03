@@ -53,6 +53,7 @@ class UserService(ABCUserService):
 
         # argon2.verify lukee tallennetusta merkkijonosta saltin ja parametrit,
         # laskee niillä hashin annetusta salasanasta ja vertaa vakioaikaisesti
+
         if not self.ph.verify(user.hashed_password, password):
             raise UnauthorizedException('username or password incorrect')
 
