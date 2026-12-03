@@ -4,6 +4,7 @@ import uuid
 
 import jwt
 from argon2 import PasswordHasher
+from argon2.exceptions import VerifyMismatchError
 from dotenv import load_dotenv
 from sqlalchemy.orm import Session
 
@@ -53,8 +54,11 @@ class UserService(ABCUserService):
 
         # argon2.verify lukee tallennetusta merkkijonosta saltin ja parametrit,
         # laskee niillä hashin annetusta salasanasta ja vertaa vakioaikaisesti
+        #
 
-        if not self.ph.verify(user.hashed_password, password):
+        try:
+            self.ph.verify(user.hashed_password, password)
+        except VerifyMismatchError:
             raise UnauthorizedException('username or password incorrect')
 
         token_key = os.getenv('TOKEN_KEY')

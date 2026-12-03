@@ -35,5 +35,4 @@ def login(request_data: dtos.login.LoginReq,
         return dtos.login.LoginRes(token=token)
     except UnauthorizedException as error:
         raise HTTPException(status_code=401, detail=str(error))
-    except VerifyMismatchError as error:
-        raise HTTPException(status_code=401, detail='Unauthorized')
+
