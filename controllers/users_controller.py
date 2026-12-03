@@ -1,7 +1,5 @@
-
 from typing import Annotated
 
-from argon2.exceptions import VerifyMismatchError
 from fastapi import APIRouter, Depends, HTTPException, status
 
 import dtos.login
@@ -26,7 +24,6 @@ def register(request_data: dtos.register.RegisterReq,
         raise HTTPException(status_code=409, detail=str(error))
 
 
-
 @router.post('/login')
 def login(request_data: dtos.login.LoginReq,
           _user_service: UserServ) -> dtos.login.LoginRes:
@@ -35,4 +32,3 @@ def login(request_data: dtos.login.LoginReq,
         return dtos.login.LoginRes(token=token)
     except UnauthorizedException as error:
         raise HTTPException(status_code=401, detail=str(error))
-
