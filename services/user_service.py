@@ -48,18 +48,24 @@ class UserService(ABCUserService):
     def login(self, username: str, password: str) -> str:
         user = self.get_user_by_username(username)
 
-        # Sama virhe molemmissa tapauksissa, ks. alla
+
         if user is None:
             raise UnauthorizedException('username or password incorrect')
 
-        # argon2.verify lukee tallennetusta merkkijonosta saltin ja parametrit,
-        # laskee niillä hashin annetusta salasanasta ja vertaa vakioaikaisesti
-        #
 
         try:
             self.ph.verify(user.hashed_password, password)
         except VerifyMismatchError:
             raise UnauthorizedException('username or password incorrect')
+
+        # Tokenin luonti pitäisi siirtää tools-paketiiin SymmetricTokenTool-luokkaan,
+        # ja injektoida siitä instanssi tänne.
+        # nyt login-metodi tekee kahta asiaa ja koodia pitää muuttaa, jos
+        # token muuttuu jwe:ksi, tai se tehdään asymmetrisesti
+        # tämä loginin koodi muuttuu, mitä ei saisi tapahtua
+
+        # login-mekanismi ei saa olla riippuvainen siitä
+        # millainen token tehdään
 
         token_key = os.getenv('TOKEN_KEY')
 
