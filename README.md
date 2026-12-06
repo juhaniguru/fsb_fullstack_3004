@@ -1,4 +1,4 @@
-# Sovelluksen kerrosarkkitehtuuri
+# Sovelluksen kerrokset
 
 Tämä dokumentti ei kerro, *mitä* sovellus tekee, vaan *miten* se on jäsennelty: mikä kunkin kerroksen tehtävä on ja miten kerrokset keskustelevat keskenään.
 
