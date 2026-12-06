@@ -29,9 +29,7 @@ class UserService(ABCUserService):
         if self.get_user_by_username(username) is not None:
             raise ConflictException('username is already taken')
 
-        # argon2.hash palauttaa merkkijonon, johon on pakattu sekä
-        # algoritmin tunniste, parametrit, salt että itse hash.
-        # Erillistä salt-saraketta ei siis tarvita.
+
         hashed_password = self.ph.hash(password)
 
         user = models.User(
