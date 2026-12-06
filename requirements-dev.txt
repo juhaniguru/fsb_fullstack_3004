@@ -7,3 +7,4 @@
 coverage
 # linteri; versio lukitaan, jotta omalla koneella ja CI:ssä tarkistetaan samat säännöt
 ruff==0.17.2
+mock
